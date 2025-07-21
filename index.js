@@ -22,6 +22,7 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     const usersCollection = client.db("campuesbites").collection("users");
+    const mealsCollection = client.db("campuesbites").collection("meals");
 
     // user related apis
     app.get("/users", async (req, res) => {
@@ -41,6 +42,25 @@ async function run() {
       const result = await usersCollection.insertOne(userProfile);
       res.send(result);
     });
+
+    // meal related apis
+    app.get("/meals", async (req, res) => {
+      const result = await mealsCollection.find().toArray();
+      res.send(result);
+    });
+
+    app.get("/meals/:category", async (req, res) => {
+      const category = req.params.category;
+      const query = { category: category };
+      const result = await mealsCollection.find(query).toArray();
+      res.send(result);
+    });
+
+    app.post("/meals", async (req, res) => {
+      const meal = req.body;
+      const result = await mealsCollection.insertOne(meal);
+      res.send(result);
+    })
 
     await client.db("admin").command({ ping: 1 });
     console.log(

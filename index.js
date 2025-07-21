@@ -49,10 +49,17 @@ async function run() {
       res.send(result);
     });
 
-    app.get("/meals/:category", async (req, res) => {
+    app.get("/meals/category/:category", async (req, res) => {
       const category = req.params.category;
       const query = { category: category };
       const result = await mealsCollection.find(query).toArray();
+      res.send(result);
+    });
+
+    app.get("/meals/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await mealsCollection.findOne(query);
       res.send(result);
     });
 
@@ -61,6 +68,45 @@ async function run() {
       const result = await mealsCollection.insertOne(meal);
       res.send(result);
     })
+
+    app.put("/meals/:id/like", async (req, res) => {
+      const mealId = req.params.id;
+      const { userEmail } = req.body;
+
+      if (!userEmail) {
+        return res.status(400).send({ message: "User Email is required" });
+      }
+
+      try {
+        const meal = await mealsCollection.findOne({
+          _id: new ObjectId(mealId),
+          likedBy: userEmail,
+        });
+
+        if (meal) {
+          const result = await mealsCollection.updateOne(
+            { _id: new ObjectId(mealId) },
+            {
+              $inc: { likes: -1 },
+              $pull: { likedBy: userEmail },
+            }
+          );
+          return res.send({ liked: false, result });
+        } else {
+          const result = await mealsCollection.updateOne(
+            { _id: new ObjectId(mealId) },
+            {
+              $inc: { likes: 1 },
+              $addToSet: { likedBy: userEmail },
+            },
+            { upsert: true }
+          );
+          return res.send({ liked: true, result });
+        }
+      } catch (error) {
+        res.status(500).send({ message: error.message });
+      }
+    });
 
     await client.db("admin").command({ ping: 1 });
     console.log(

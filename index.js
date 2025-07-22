@@ -23,6 +23,8 @@ async function run() {
   try {
     const usersCollection = client.db("campuesbites").collection("users");
     const mealsCollection = client.db("campuesbites").collection("meals");
+    const mealRequestsCollection = client.db("campuesbites").collection("mealRequests");
+    const mealReviewsCollection = client.db("campuesbites").collection("mealReviews");
     const packagesCollection = client.db("campuesbites").collection("packages");
 
     // user related apis
@@ -126,6 +128,37 @@ async function run() {
       } catch (error) {
         res.status(500).send({ message: error.message });
       }
+    });
+
+    // meal request related apis
+    app.get("/meal-requests", async (req, res) => {
+      const result = await mealRequestsCollection.find().toArray();
+      res.send(result);
+    });
+
+    app.post("/meal-requests", async (req, res) => {
+      const mealRequest = req.body;
+      const result = await mealRequestsCollection.insertOne(mealRequest);
+      res.send(result);
+    });
+
+    // meal review related apis
+    app.get("/reviews", async (req, res) => {
+      const result = await mealReviewsCollection.find().toArray();
+      res.send(result);
+    });
+
+    app.get("/reviews/:mealId", async (req, res) => {
+      const mealId = req.params.mealId;
+      const query = { mealId: mealId };
+      const result = await mealReviewsCollection.find(query).toArray();
+      res.send(result);
+    });
+
+    app.post("/reviews", async (req, res) => {
+      const review = req.body;
+      const result = await mealReviewsCollection.insertOne(review);
+      res.send(result);
     });
 
     await client.db("admin").command({ ping: 1 });

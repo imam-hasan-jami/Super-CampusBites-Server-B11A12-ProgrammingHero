@@ -72,14 +72,32 @@ async function run() {
     // });
 
     app.get("/meals", async (req, res) => {
-      const { search } = req.query;
+      const { search, category, sort, order } = req.query;
       let query = {};
+      let sortOptions = {};
 
       if (search) {
         query = { title: { $regex: search, $options: "i" } };
       }
 
-      const result = await mealsCollection.find(query).toArray();
+      if (category && category !== "all") {
+        query.category = category;
+      }
+
+      if (sort === "priceLow") {
+        sortOptions = { price: 1 };
+      } else if (sort === "priceHigh") {
+        sortOptions = { price: -1 };
+      } else if (sort === "price") {
+        sortOptions = { price: order === "asc" ? 1 : -1 };
+      } else {
+        sortOptions = { _id: -1 };
+      }
+
+      const result = await mealsCollection
+        .find(query)
+        .sort(sortOptions)
+        .toArray();
       res.send(result);
     });
 

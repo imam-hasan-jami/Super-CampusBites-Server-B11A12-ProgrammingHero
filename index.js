@@ -23,6 +23,7 @@ async function run() {
   try {
     const usersCollection = client.db("campuesbites").collection("users");
     const mealsCollection = client.db("campuesbites").collection("meals");
+    const packagesCollection = client.db("campuesbites").collection("packages");
 
     // user related apis
     app.get("/users", async (req, res) => {
@@ -40,6 +41,25 @@ async function run() {
     app.post("/users", async (req, res) => {
       const userProfile = req.body;
       const result = await usersCollection.insertOne(userProfile);
+      res.send(result);
+    });
+
+    // package related apis
+    app.get("/packages", async (req, res) => {
+      const result = await packagesCollection.find().toArray();
+      res.send(result);
+    });
+
+    app.get("/packages/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await packagesCollection.findOne(query);
+      res.send(result);
+    });
+
+    app.post("/packages", async (req, res) => {
+      const packageData = req.body;
+      const result = await packagesCollection.insertOne(packageData);
       res.send(result);
     });
 

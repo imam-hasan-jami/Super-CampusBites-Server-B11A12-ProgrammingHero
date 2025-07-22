@@ -66,8 +66,20 @@ async function run() {
     });
 
     // meal related apis
+    // app.get("/meals", async (req, res) => {
+    //   const result = await mealsCollection.find().toArray();
+    //   res.send(result);
+    // });
+
     app.get("/meals", async (req, res) => {
-      const result = await mealsCollection.find().toArray();
+      const { search } = req.query;
+      let query = {};
+
+      if (search) {
+        query = { title: { $regex: search, $options: "i" } };
+      }
+
+      const result = await mealsCollection.find(query).toArray();
       res.send(result);
     });
 

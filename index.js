@@ -23,6 +23,7 @@ async function run() {
   try {
     const usersCollection = client.db("campuesbites").collection("users");
     const mealsCollection = client.db("campuesbites").collection("meals");
+    const upcomingMealsCollection = client.db("campuesbites").collection("upcomingMeals");
     const mealRequestsCollection = client.db("campuesbites").collection("mealRequests");
     const mealReviewsCollection = client.db("campuesbites").collection("mealReviews");
     const packagesCollection = client.db("campuesbites").collection("packages");
@@ -158,6 +159,25 @@ async function run() {
       } catch (error) {
         res.status(500).send({ message: error.message });
       }
+    });
+
+    // upcoming meals related apis
+    app.get("/upcoming-meals", async (req, res) => {
+      const result = await upcomingMealsCollection.find().toArray();
+      res.send(result);
+    });
+
+    app.get("/upcoming-meals/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await upcomingMealsCollection.findOne(query);
+      res.send(result);
+    });
+
+    app.post("/upcoming-meals", async (req, res) => {
+      const upcomingMeal = req.body;
+      const result = await upcomingMealsCollection.insertOne(upcomingMeal);
+      res.send(result);
     });
 
     // meal request related apis

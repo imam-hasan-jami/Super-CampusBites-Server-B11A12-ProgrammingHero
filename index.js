@@ -23,9 +23,15 @@ async function run() {
   try {
     const usersCollection = client.db("campuesbites").collection("users");
     const mealsCollection = client.db("campuesbites").collection("meals");
-    const upcomingMealsCollection = client.db("campuesbites").collection("upcomingMeals");
-    const mealRequestsCollection = client.db("campuesbites").collection("mealRequests");
-    const mealReviewsCollection = client.db("campuesbites").collection("mealReviews");
+    const upcomingMealsCollection = client
+      .db("campuesbites")
+      .collection("upcomingMeals");
+    const mealRequestsCollection = client
+      .db("campuesbites")
+      .collection("mealRequests");
+    const mealReviewsCollection = client
+      .db("campuesbites")
+      .collection("mealReviews");
     const packagesCollection = client.db("campuesbites").collection("packages");
 
     // user related apis
@@ -120,7 +126,7 @@ async function run() {
       const meal = req.body;
       const result = await mealsCollection.insertOne(meal);
       res.send(result);
-    })
+    });
 
     app.put("/meals/:id/like", async (req, res) => {
       const mealId = req.params.id;
@@ -178,6 +184,45 @@ async function run() {
       const upcomingMeal = req.body;
       const result = await upcomingMealsCollection.insertOne(upcomingMeal);
       res.send(result);
+    });
+
+    app.put("/upcoming-meals/:id/like", async (req, res) => {
+      const mealId = req.params.id;
+      const { userEmail } = req.body;
+
+      if (!userEmail) {
+        return res.status(400).send({ message: "User Email is required" });
+      }
+
+      try {
+        const meal = await upcomingMealsCollection.findOne({
+          _id: new ObjectId(mealId),
+          likedBy: userEmail,
+        });
+
+        if (meal) {
+          const result = await upcomingMealsCollection.updateOne(
+            { _id: new ObjectId(mealId) },
+            {
+              $inc: { likes: -1 },
+              $pull: { likedBy: userEmail },
+            }
+          );
+          return res.send({ liked: false, result });
+        } else {
+          const result = await upcomingMealsCollection.updateOne(
+            { _id: new ObjectId(mealId) },
+            {
+              $inc: { likes: 1 },
+              $addToSet: { likedBy: userEmail },
+            },
+            { upsert: true }
+          );
+          return res.send({ liked: true, result });
+        }
+      } catch (error) {
+        res.status(500).send({ message: error.message });
+      }
     });
 
     // meal request related apis

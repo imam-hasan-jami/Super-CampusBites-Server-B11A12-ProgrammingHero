@@ -231,6 +231,13 @@ async function run() {
       res.send(result);
     });
 
+    app.get("/meal-requests/:email", async (req, res) => {
+      const email = req.params.email;
+      const query = { userEmail: email };
+      const result = await mealRequestsCollection.find(query).toArray();
+      res.send(result);
+    });
+
     app.post("/meal-requests", async (req, res) => {
       const mealRequest = req.body;
       const result = await mealRequestsCollection.insertOne(mealRequest);

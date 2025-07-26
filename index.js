@@ -36,7 +36,19 @@ async function run() {
 
     // user related apis
     app.get("/users", async (req, res) => {
-      const result = await usersCollection.find().toArray();
+      const { search } = req.query;
+      let query = {};
+
+      if (search) {
+        query = {
+          $or: [
+            { name: { $regex: search, $options: "i" } },
+            { email: { $regex: search, $options: "i" } },
+          ],
+        };
+      }
+
+      const result = await usersCollection.find(query).toArray();
       res.send(result);
     });
 
@@ -253,6 +265,13 @@ async function run() {
     app.get("/reviews/:mealId", async (req, res) => {
       const mealId = req.params.mealId;
       const query = { mealId: mealId };
+      const result = await mealReviewsCollection.find(query).toArray();
+      res.send(result);
+    });
+
+    app.get("/reviews/user/:email", async (req, res) => {
+      const email = req.params.email;
+      const query = { userEmail: email };
       const result = await mealReviewsCollection.find(query).toArray();
       res.send(result);
     });

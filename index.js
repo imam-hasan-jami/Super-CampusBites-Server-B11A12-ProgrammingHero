@@ -107,6 +107,18 @@ async function run() {
         sortOptions = { price: 1 };
       } else if (sort === "priceHigh") {
         sortOptions = { price: -1 };
+      } else if (sort === "likesLow") {
+        sortOptions = { likes: 1 };
+      } else if (sort === "likesHigh") {
+        sortOptions = { likes: -1 };
+      } else if (sort === "reviewsLow") {
+        sortOptions = { reviewsCount: 1 };
+      } else if (sort === "reviewsHigh") {
+        sortOptions = { reviewsCount: -1 };
+      } else if (sort === "likes") {
+        sortOptions = { likes: order === "asc" ? 1 : -1 };
+      } else if (sort === "reviewsCount") {
+        sortOptions = { reviewsCount: order === "asc" ? 1 : -1 };
       } else if (sort === "price") {
         sortOptions = { price: order === "asc" ? 1 : -1 };
       } else {

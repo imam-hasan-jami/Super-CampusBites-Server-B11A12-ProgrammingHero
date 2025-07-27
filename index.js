@@ -251,7 +251,19 @@ async function run() {
 
     // meal request related apis
     app.get("/meal-requests", async (req, res) => {
-      const result = await mealRequestsCollection.find().toArray();
+      const { search } = req.query;
+      let query = {};
+
+      if (search) {
+        query = {
+          $or: [
+            { userName: { $regex: search, $options: "i" } },
+            { userEmail: { $regex: search, $options: "i" } },
+          ],
+        };
+      }
+
+      const result = await mealRequestsCollection.find(query).toArray();
       res.send(result);
     });
 

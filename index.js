@@ -249,6 +249,13 @@ async function run() {
       }
     });
 
+    app.delete("/upcoming-meals/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await upcomingMealsCollection.deleteOne(query);
+      res.send(result);
+    });
+
     // meal request related apis
     app.get("/meal-requests", async (req, res) => {
       const { search } = req.query;
